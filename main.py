@@ -1,63 +1,61 @@
-# Завдання 1
-# class Cart:
-#     def __init__(self, client):
-#         self.client = client
-#         self.items = []
-#
-#     def add_item(self, item):
-#         self.items.append(item)
-#         print(f'"{item}" додано до кошика {self.client}.')
-#
-#     def remove_item(self, item):
-#         if item in self.items:
-#             self.items.remove(item)
-#             print(f'"{item}" видалено з кошика {self.client}.')
-#         else:
-#             print(f'"{item}" немає у кошику {self.client}.')
-#
-#     def show_cart(self):
-#         print(f'Кошик клієнта {self.client}:')
-#         if self.items:
-#             for i, item in enumerate(self.items, 1):
-#                 print(f'{i}. {item}')
-#         else:
-#             print('Кошик порожній.')
-#
-# cart1 = Cart("Іван")
-# cart1.add_item("Яблуко")
-# cart1.add_item("Молоко")
-# cart1.show_cart()
-# cart1.remove_item("Яблуко")
-# cart1.show_cart()
-# cart1.remove_item("Хліб")
+class BankAccount:
+    currency_rates = {
+        "UAH": 1.0,
+        "USD": 36.9,
+        "EUR": 39.5,
+        "GBP": 46.2
+    }
+
+    def __init__(self, client_name, balance, currency):
+        self.client_name = client_name
+        self.balance = balance
+        self.currency = currency
+        self.check_currency(currency)
+
+    def info(self):
+        print(f"Клієнт: {self.client_name}")
+        print(f"Баланс: {self.balance:.2f} {self.currency}")
+
+    def check_currency(self, currency):
+        if currency not in self.currency_rates:
+            raise ValueError(f"Валюта '{currency}' невідома!")
+
+    @classmethod
+    def convert(cls, amount, from_currency, to_currency):
+        if from_currency not in cls.currency_rates or to_currency not in cls.currency_rates:
+            raise ValueError("Одна з валют невідома!")
+        amount_in_uah = amount * cls.currency_rates[from_currency]
+        return amount_in_uah / cls.currency_rates[to_currency]
+
+    def change_currency(self, new_currency):
+        self.check_currency(new_currency)
+        self.balance = self.convert(self.balance, self.currency, new_currency)
+        self.currency = new_currency
+        print(f"Валюта рахунку змінена на {self.currency}")
+
+    def deposit(self, amount):
+        if amount <= 0:
+            print("Сума поповнення повинна бути більшою за 0")
+            return
+        self.balance += amount
+        print(f"Баланс поповнено на {amount:.2f} {self.currency}")
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            print("Сума зняття повинна бути більшою за 0")
+            return
+        if amount > self.balance:
+            print("Недостатньо коштів для зняття")
+            return
+        self.balance -= amount
+        print(f"З рахунку знято {amount:.2f} {self.currency}")
 
 
-# Завдання 2
-# class Phone:
-#     def __init__(self, number, battery_level=100):
-#         self.number = number
-#         self.battery_level = battery_level
-#
-#     def use_battery(self, percent):
-#         if percent < 0:
-#             print("Неможливо зменшити заряд на від'ємне значення.")
-#             return
-#
-#         self.battery_level -= percent
-#         if self.battery_level < 0:
-#             self.battery_level = 0
-#
-#         print(f"Заряд зменшено на {percent}%. Поточний заряд: {self.battery_level}%")
-#
-#         if self.battery_level < 20:
-#             print("Увага! Заряд батареї менше 20%!")
-#
-#     def show_info(self):
-#         print(f"Телефон номер: {self.number}")
-#         print(f"Рівень заряду батареї: {self.battery_level}%")
-#
-# phone1 = Phone("067-123-45-67")
-# phone1.show_info()
-# phone1.use_battery(30)
-# phone1.use_battery(55)
-# phone1.show_info()
+acc = BankAccount("Захар", 1000, "UAH")
+acc.info()
+acc.deposit(500)
+acc.withdraw(200)
+acc.change_currency("USD")
+acc.info()
+usd_amount = BankAccount.convert(1000, "UAH", "USD")
+print(f"1000 UAH = {usd_amount:.2f} USD")
