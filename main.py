@@ -1,61 +1,49 @@
-class BankAccount:
-    currency_rates = {
-        "UAH": 1.0,
-        "USD": 36.9,
-        "EUR": 39.5,
-        "GBP": 46.2
-    }
-
-    def __init__(self, client_name, balance, currency):
-        self.client_name = client_name
-        self.balance = balance
+class CreditCardPayment:
+    def __init__(self, currency):
         self.currency = currency
-        self.check_currency(currency)
 
-    def info(self):
-        print(f"Клієнт: {self.client_name}")
-        print(f"Баланс: {self.balance:.2f} {self.currency}")
-
-    def check_currency(self, currency):
-        if currency not in self.currency_rates:
-            raise ValueError(f"Валюта '{currency}' невідома!")
-
-    @classmethod
-    def convert(cls, amount, from_currency, to_currency):
-        if from_currency not in cls.currency_rates or to_currency not in cls.currency_rates:
-            raise ValueError("Одна з валют невідома!")
-        amount_in_uah = amount * cls.currency_rates[from_currency]
-        return amount_in_uah / cls.currency_rates[to_currency]
-
-    def change_currency(self, new_currency):
-        self.check_currency(new_currency)
-        self.balance = self.convert(self.balance, self.currency, new_currency)
-        self.currency = new_currency
-        print(f"Валюта рахунку змінена на {self.currency}")
-
-    def deposit(self, amount):
-        if amount <= 0:
-            print("Сума поповнення повинна бути більшою за 0")
-            return
-        self.balance += amount
-        print(f"Баланс поповнено на {amount:.2f} {self.currency}")
-
-    def withdraw(self, amount):
-        if amount <= 0:
-            print("Сума зняття повинна бути більшою за 0")
-            return
-        if amount > self.balance:
-            print("Недостатньо коштів для зняття")
-            return
-        self.balance -= amount
-        print(f"З рахунку знято {amount:.2f} {self.currency}")
+    def pay(self, amount):
+        print(f"Оплата карткою {amount}{self.currency}")
 
 
-acc = BankAccount("Захар", 1000, "UAH")
-acc.info()
-acc.deposit(500)
-acc.withdraw(200)
-acc.change_currency("USD")
-acc.info()
-usd_amount = BankAccount.convert(1000, "UAH", "USD")
-print(f"1000 UAH = {usd_amount:.2f} USD")
+class PayPalPayment:
+    def __init__(self, currency):
+        self.currency = currency
+
+    def pay(self, amount):
+        print(f"Оплата PayPal {amount}{self.currency}")
+
+
+class CryptoPayment:
+    def __init__(self, currency):
+        self.currency = currency
+
+    def pay(self, amount):
+        print(f"Оплата криптогаманцем {amount}{self.currency}")
+
+
+def create_payment():
+    payment_type = input("Введіть тип платежу (credit/paypal/crypto): ").strip().lower()
+    currency = input("Введіть валюту: ").strip().upper()
+
+    if payment_type == "credit":
+        return CreditCardPayment(currency)
+    elif payment_type == "paypal":
+        return PayPalPayment(currency)
+    elif payment_type == "crypto":
+        return CryptoPayment(currency)
+    else:
+        print("Невідомий тип платежу!")
+        return None
+
+
+payments = []
+
+for _ in range(3):
+    p = create_payment()
+    if p:
+        payments.append(p)
+
+for i, payment in enumerate(payments, 1):
+    amount = float(input(f"Введіть суму для оплати рахунку {i}: "))
+    payment.pay(amount)
